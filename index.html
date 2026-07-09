@@ -21,6 +21,19 @@
 
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
+  <div class="name-modal-overlay" id="nameModalOverlay">
+    <div class="name-modal">
+      <div class="modal-mascot" aria-hidden="true">🐱</div>
+      <h2>Halo! Siapa namamu?</h2>
+      <p>Aku ingin kenalan denganmu dulu ya!</p>
+      <form id="nameForm" autocomplete="off">
+        <input type="text" id="nameInput" maxlength="20" placeholder="Ketik namamu di sini..." aria-label="Nama kamu" />
+        <div class="name-error" id="nameError">Yah, tulis dulu namamu ya! 😊</div>
+        <button type="submit" class="name-submit-btn">Mulai Berhitung! 🚀</button>
+      </form>
+    </div>
+  </div>
+
   <main class="app">
     <header class="app-header">
       <h1>Kalkulator Ceria <span class="wiggle">🧮</span></h1>
@@ -31,6 +44,10 @@
         <button class="theme-btn" data-theme="space" title="Luar Angkasa" aria-label="Tema Luar Angkasa">🚀</button>
       </div>
     </header>
+
+    <button class="user-badge" id="userBadge" type="button" title="Ganti nama" hidden>
+      <span id="userBadgeText">Halo!</span> <span class="edit-icon">✏️</span>
+    </button>
 
     <section class="mascot-wrap" aria-live="polite">
       <div class="mascot" id="mascot">😺</div>

@@ -10,8 +10,15 @@
   const soundToggleBtn = document.getElementById("soundToggle");
   const themeButtons = document.querySelectorAll(".theme-btn");
   const calculatorEl = document.getElementById("calculator");
+  const nameModalOverlay = document.getElementById("nameModalOverlay");
+  const nameForm = document.getElementById("nameForm");
+  const nameInput = document.getElementById("nameInput");
+  const nameError = document.getElementById("nameError");
+  const userBadge = document.getElementById("userBadge");
+  const userBadgeText = document.getElementById("userBadgeText");
 
   const MAX_DIGITS = 12;
+  const NAME_STORAGE_KEY = "kalkulatorCeria_nama";
 
   const state = {
     current: "0",
@@ -23,22 +30,99 @@
   };
 
   let soundOn = true;
+  let userName = "";
 
   const PRAISES = [
-    "Hebat sekali! 🎉",
-    "Kamu jago berhitung! 🌟",
-    "Keren banget! 👏",
-    "Wah, pintar! 😻",
-    "Mantap! Terus semangat! 💪",
-    "Asyik, benar terus! 🎈",
-    "Kamu bintang matematika! ⭐",
+    (n) => `Hebat sekali, ${n}! 🎉`,
+    (n) => `${n} jago berhitung! 🌟`,
+    (n) => `Keren banget, ${n}! 👏`,
+    (n) => `Wah, pintar, ${n}! 😻`,
+    (n) => `Mantap, ${n}! Terus semangat! 💪`,
+    (n) => `Asyik ${n}, benar terus! 🎈`,
+    (n) => `${n} bintang matematika! ⭐`,
   ];
 
   const IDLE_MESSAGES = [
-    "Ayo berhitung bersama!",
-    "Ketuk angka untuk mulai ✨",
-    "Aku siap membantumu!",
+    (n) => `Ayo berhitung bersama, ${n}!`,
+    (n) => `Ketuk angka untuk mulai, ${n} ✨`,
+    (n) => `Aku siap membantumu, ${n}!`,
   ];
+
+  const BIG_NUMBER_MESSAGES = [
+    (n) => `Wow ${n}, angkanya besar sekali! 🤩`,
+    (n) => `Keren, ${n}! Itu angka yang besar! 🤩`,
+  ];
+
+  const ERROR_MESSAGES = [
+    (n) => `Ups, ${n}! Tidak bisa bagi dengan nol! 😵`,
+    (n) => `Wah ${n}, angka tidak boleh dibagi nol ya! 😵`,
+  ];
+
+  // ---------- Name / greeting ----------
+  function sanitizeName(raw) {
+    return raw.replace(/\s+/g, " ").trim().slice(0, 20);
+  }
+
+  function loadStoredName() {
+    try {
+      return sanitizeName(localStorage.getItem(NAME_STORAGE_KEY) || "");
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function saveStoredName(name) {
+    try {
+      localStorage.setItem(NAME_STORAGE_KEY, name);
+    } catch (e) {
+      /* localStorage unavailable, ignore */
+    }
+  }
+
+  function isModalOpen() {
+    return !nameModalOverlay.classList.contains("hidden");
+  }
+
+  function openNameModal(prefill) {
+    nameError.classList.remove("show");
+    nameInput.value = prefill || "";
+    nameModalOverlay.classList.remove("hidden");
+    setTimeout(() => nameInput.focus(), 150);
+  }
+
+  function closeNameModal() {
+    nameModalOverlay.classList.add("hidden");
+  }
+
+  function applyName(name, { greet = true } = {}) {
+    userName = name;
+    userBadgeText.textContent = `Halo, ${name}! 👋`;
+    userBadge.hidden = false;
+    if (greet) {
+      setMascot("😺", `Halo, ${name}! Ayo berhitung bersama! 👋`, { bounce: false });
+    }
+  }
+
+  nameForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = sanitizeName(nameInput.value);
+    if (!name) {
+      nameError.classList.add("show");
+      nameInput.classList.remove("shake");
+      void nameInput.offsetWidth;
+      nameInput.classList.add("shake");
+      nameInput.focus();
+      return;
+    }
+    saveStoredName(name);
+    applyName(name);
+    closeNameModal();
+    beep(660, 0.12, "sine", 0.05);
+  });
+
+  userBadge.addEventListener("click", () => {
+    openNameModal(userName);
+  });
 
   function setMascot(emoji, message, { bounce = true, shake = false } = {}) {
     mascotEl.textContent = emoji;
@@ -60,6 +144,14 @@
 
   function randomFrom(list) {
     return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function displayName() {
+    return userName || "Teman";
+  }
+
+  function pickMsg(list) {
+    return randomFrom(list)(displayName());
   }
 
   // ---------- Sound (Web Audio API, no external assets) ----------
@@ -265,7 +357,7 @@
     state.waitingForNext = false;
     state.justEvaluated = false;
     updateDisplay();
-    setMascot("😺", randomFrom(IDLE_MESSAGES));
+    setMascot("😺", pickMsg(IDLE_MESSAGES));
   }
 
   function backspace() {
@@ -345,7 +437,7 @@
     state.justEvaluated = true;
     displayEl.textContent = state.current;
     expressionEl.textContent = " ";
-    setMascot("😵", "Ups! Tidak bisa bagi dengan nol!", { shake: true });
+    setMascot("😵", pickMsg(ERROR_MESSAGES), { shake: true });
   }
 
   function equals() {
@@ -378,7 +470,7 @@
     updateHistory();
 
     const big = Math.abs(result) >= 1000;
-    setMascot(big ? "🤩" : "🎉", randomFrom(PRAISES));
+    setMascot(big ? "🤩" : "🎉", big ? pickMsg(BIG_NUMBER_MESSAGES) : pickMsg(PRAISES));
   }
 
   function handleAction(action, target) {
@@ -408,6 +500,7 @@
 
   // ---------- Keyboard support ----------
   window.addEventListener("keydown", (e) => {
+    if (isModalOpen()) return;
     const key = e.key;
     let btn = null;
     if (/^[0-9]$/.test(key)) {
@@ -452,5 +545,13 @@
 
   // ---------- Init ----------
   updateDisplay();
-  setMascot("😺", randomFrom(IDLE_MESSAGES), { bounce: false });
+  const storedName = loadStoredName();
+  if (storedName) {
+    applyName(storedName, { greet: false });
+    setMascot("😺", `Selamat datang kembali, ${storedName}! 👋`, { bounce: false });
+    closeNameModal();
+  } else {
+    setMascot("😺", "Ayo berhitung bersama!", { bounce: false });
+    openNameModal();
+  }
 })();
