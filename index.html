@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title>Kalkulator Ceria 🎉</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧮</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-shapes" aria-hidden="true">
+    <span class="shape s1">⭐</span>
+    <span class="shape s2">🌈</span>
+    <span class="shape s3">✨</span>
+    <span class="shape s4">🎈</span>
+    <span class="shape s5">☁️</span>
+    <span class="shape s6">🌟</span>
+    <span class="shape s7">🎨</span>
+    <span class="shape s8">🍭</span>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="app-header">
+      <h1>Kalkulator Ceria <span class="wiggle">🧮</span></h1>
+      <div class="theme-picker" role="group" aria-label="Pilih tema warna">
+        <button class="theme-btn active" data-theme="candy" title="Permen" aria-label="Tema Permen">🍬</button>
+        <button class="theme-btn" data-theme="ocean" title="Laut" aria-label="Tema Laut">🌊</button>
+        <button class="theme-btn" data-theme="forest" title="Hutan" aria-label="Tema Hutan">🌳</button>
+        <button class="theme-btn" data-theme="space" title="Luar Angkasa" aria-label="Tema Luar Angkasa">🚀</button>
+      </div>
+    </header>
+
+    <section class="mascot-wrap" aria-live="polite">
+      <div class="mascot" id="mascot">😺</div>
+      <div class="speech-bubble" id="speech">Ayo berhitung bersama!</div>
+    </section>
+
+    <section class="calculator" id="calculator">
+      <div class="screen">
+        <div class="history" id="history" aria-label="Riwayat perhitungan"></div>
+        <div class="expression" id="expression">&nbsp;</div>
+        <div class="display" id="display">0</div>
+      </div>
+
+      <div class="keys" id="keys">
+        <button class="key fn" data-action="clear">AC</button>
+        <button class="key fn" data-action="backspace">⌫</button>
+        <button class="key fn" data-action="percent">%</button>
+        <button class="key op" data-action="operator" data-op="÷">÷</button>
+
+        <button class="key num" data-num="7">7</button>
+        <button class="key num" data-num="8">8</button>
+        <button class="key num" data-num="9">9</button>
+        <button class="key op" data-action="operator" data-op="×">×</button>
+
+        <button class="key num" data-num="4">4</button>
+        <button class="key num" data-num="5">5</button>
+        <button class="key num" data-num="6">6</button>
+        <button class="key op" data-action="operator" data-op="−">−</button>
+
+        <button class="key num" data-num="1">1</button>
+        <button class="key num" data-num="2">2</button>
+        <button class="key num" data-num="3">3</button>
+        <button class="key op" data-action="operator" data-op="+">+</button>
+
+        <button class="key fn" data-action="sign">±</button>
+        <button class="key num" data-num="0">0</button>
+        <button class="key num" data-action="decimal">.</button>
+        <button class="key eq" data-action="equals">=</button>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <button class="sound-toggle" id="soundToggle" aria-pressed="true" title="Aktif/matikan suara">🔊 Suara</button>
+      <p>Dibuat dengan 💖 untuk teman-teman kecil yang suka berhitung!</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
